@@ -35,7 +35,6 @@ fn part2(buf: &mut dyn Read) {
     let mut inter_step_score = 6;
     for waypoint in rainbow.chars() {
         let char_count = chars.chars().filter(|c| *c == waypoint).count();
-        dbg!(waypoint, char_count, inter_step_score);
         if char_count == 0 {
             inter_step_score = (inter_step_score + 5) % 6
         } else {
