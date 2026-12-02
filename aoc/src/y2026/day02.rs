@@ -19,7 +19,6 @@ fn part1(buf: &mut dyn Read) {
     let mut steps = 0;
     for next_waypoint in chars.chars() {
         let next_index = rainbow[(position + 1)..].find(next_waypoint).unwrap();
-        dbg!(next_waypoint, next_index);
         steps += next_index + 1;
         position = (position + next_index + 1) % rainbow_length;
     }
@@ -31,9 +30,9 @@ fn part2(buf: &mut dyn Read) {
     let chars: String = parse(buf).unwrap();
     // Rearranged into the best score order
     let rainbow = "rvbgyo";
-    // Technically assumes there are 'r's in the input, but sure why not. Works for me :tm:
-    let mut total_steps = 6;
-    let mut inter_step_score = 0;
+    let mut total_steps = 0;
+    // Interstep size starts at 6 despite that not normally counting as a valid value, because initial r->r is 6
+    let mut inter_step_score = 6;
     for waypoint in rainbow.chars() {
         let char_count = chars.chars().filter(|c| *c == waypoint).count();
         dbg!(waypoint, char_count, inter_step_score);

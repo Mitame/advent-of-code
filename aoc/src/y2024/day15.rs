@@ -55,7 +55,11 @@ fn parse_moves(reader: &mut dyn BufRead) -> Vec<Direction> {
         .lines()
         .map_while(|line| {
             let line = line.unwrap();
-            if line.is_empty() { None } else { Some(line) }
+            if line.is_empty() {
+                None
+            } else {
+                Some(line)
+            }
         })
         .collect();
 
