@@ -1,9 +1,7 @@
 use std::io::{BufRead, BufReader, Read};
 
-use good_lp::{
-    Expression, ProblemVariables, Solution, SolverModel, Variable, constraint, default_solver,
-    variable,
-};
+use good_lp::{Expression, ProblemVariables, Solution, SolverModel, Variable};
+use good_lp::{constraint, default_solver, variable};
 
 use crate::Aoc;
 

@@ -98,8 +98,8 @@ mod tests {
 
     #[test]
     fn secret_generator() {
-        let gen = SecretGenerator::new(123);
-        let numbers: Vec<_> = gen.take(10).collect();
+        let generator = SecretGenerator::new(123);
+        let numbers: Vec<_> = generator.take(10).collect();
         assert_eq!(
             numbers,
             vec![

@@ -6,9 +6,4 @@ fn part1(buf: &mut dyn Read) {}
 
 fn part2(buf: &mut dyn Read) {}
 
-inventory::submit!(Aoc::new(
-    2025,
-    0,
-    part1,
-    part2,
-));
+inventory::submit!(Aoc::new(2025, 0, part1, part2,));
