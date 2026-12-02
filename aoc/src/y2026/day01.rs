@@ -30,7 +30,7 @@ fn part1(buf: &mut dyn Read) {
 }
 
 fn part2(buf: &mut dyn Read) {
-        let ids = parse(buf);
+    let ids = parse(buf);
     let mut id_counts: HashMap<u32, u32> = HashMap::new();
     for id in ids {
         id_counts.entry(id).and_modify(|val| *val += 1).or_insert(1);
