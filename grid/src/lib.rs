@@ -247,4 +247,8 @@ impl<T> Grid<T> {
     pub fn width(&self) -> usize {
         self.row_length
     }
+
+    pub fn height(&self) -> usize {
+        self.cells.len().div_ceil(self.width())
+    }
 }
