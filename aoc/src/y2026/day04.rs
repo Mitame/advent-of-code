@@ -1,8 +1,12 @@
-use std::io::{BufRead, BufReader, Read};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashSet},
+    io::{BufRead, BufReader, Read},
+    vec,
+};
 
 use crate::Aoc;
 
-#[derive(Debug, Copy, Clone, PartialEq)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash)]
 enum Instruction {
     Red,
     Orange,
@@ -50,42 +54,53 @@ fn parse(buf: &mut dyn Read) -> Result<Vec<String>, Box<dyn std::error::Error>> 
 }
 
 fn find_shortest_instruction(code: &str) -> Vec<Instruction> {
-    // Convert code to instructions required
-    let required_codes: Option<Vec<Instruction>> = code
-        .chars()
-        .map(|color| Instruction::from_color(color))
-        .collect();
-    let required_codes = required_codes.unwrap();
+    let mut potential_instructions: Vec<Vec<Instruction>> = vec![vec![]];
 
-    for code_length in 1..required_codes.len() {
-        let instruction_chunks = required_codes.chunks(code_length);
-        let instruction_overlap =
-            instruction_chunks.fold(vec![Some(Instruction::Any); code_length], |acc, next| {
-                acc.into_iter()
-                    .enumerate()
-                    .map(|(i, required_instruction_a)| {
-                        let required_instruction_b = next.get(i).unwrap_or(&Instruction::Any);
-                        required_instruction_a?.combine(required_instruction_b)
-                    })
-                    .collect()
-            });
-        let is_valid_instruction_set = instruction_overlap.iter().all(|v| v.is_some());
-        if is_valid_instruction_set {
-            let valid_instruction: Option<Vec<Instruction>> = instruction_overlap
-                .into_iter()
-                .map(|instruction| {
-                    if instruction == Some(Instruction::Any) {
-                        Some(Instruction::Red)
-                    } else {
-                        instruction
-                    }
-                })
-                .collect();
-            return valid_instruction.unwrap();
-        }
+    let mut stages = vec![potential_instructions.len()];
+
+    for (i, colour) in code.chars().enumerate() {
+        let instruction_for_color = Instruction::from_color(colour).unwrap();
+
+        // Update all existing instructions
+        // There are 2 branches an update can take
+        // - if the new instruction can be added to the end of the instruction list and be valid, do that
+        // - if the new instruction can be used in the position i mod n, then update the instruction in that position to the stricter of the two
+        // In practice, this branches into at most 33 different potential instructions with the challenge input data.
+        potential_instructions = potential_instructions
+            .into_iter()
+            .flat_map(|mut pi| {
+                let n = pi.len();
+                if n == 0 && i == 0 {
+                    return vec![vec![instruction_for_color]];
+                }
+
+                let mut new_candidates = vec![];
+
+                // Compare the color with the instruction and update as appropriate
+                if i == n {
+                    let mut original: Vec<Instruction> = pi.clone();
+                    original.push(instruction_for_color);
+                    new_candidates.push(original);
+                }
+
+                let instruction_slot = pi.get_mut(i % n).unwrap();
+                if let Some(valid_instruction) = instruction_slot.combine(&instruction_for_color) {
+                    *instruction_slot = valid_instruction;
+                    new_candidates.push(pi);
+                }
+
+                new_candidates
+            })
+            .collect();
+
+        stages.push(potential_instructions.len());
     }
 
-    required_codes
+    potential_instructions
+        .into_iter()
+        .filter(|v| v.len() > 0)
+        .min_by_key(|v| v.len())
+        .unwrap()
 }
 
 fn part1(buf: &mut dyn Read) {
@@ -101,6 +116,7 @@ fn part1(buf: &mut dyn Read) {
 }
 
 fn part2(buf: &mut dyn Read) {
+    // return;
     let barcodes = parse(buf).unwrap();
     let barcode: String = barcodes.into_iter().collect();
     let shortest_instruction = find_shortest_instruction(&barcode);
