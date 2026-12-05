@@ -7,7 +7,7 @@ type Ingredient = u64;
 
 fn parse(buf: &mut dyn Read) -> (Vec<RangeInclusive<Ingredient>>, Vec<Ingredient>) {
     let buf_reader = BufReader::new(buf);
-    let mut lines = buf_reader.lines().into_iter();
+    let mut lines = buf_reader.lines();
 
     let mut ranges = vec![];
     loop {
@@ -37,7 +37,7 @@ fn part1(buf: &mut dyn Read) {
 }
 
 fn part2(buf: &mut dyn Read) {
-    let (fresh_ranges, ingredients) = parse(buf);
+    let (fresh_ranges, _ingredients) = parse(buf);
 
     let mut markers: Vec<(Ingredient, bool)> = vec![];
 

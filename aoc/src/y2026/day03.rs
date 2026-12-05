@@ -1,7 +1,4 @@
-use std::{
-    cell,
-    io::{BufRead, BufReader, Read},
-};
+use std::io::{BufRead, BufReader, Read};
 
 use grid::{Grid, Location, Offset};
 
@@ -72,7 +69,7 @@ fn count_squares(grid: &Grid<bool>, loc: &Location) -> usize {
     let mut square_count = 0;
     for dy in 0..max_size {
         for dx in 1..max_size {
-            if is_square(&grid, loc, &Offset { x: dx, y: dy }) {
+            if is_square(grid, loc, &Offset { x: dx, y: dy }) {
                 square_count += 1;
             }
         }

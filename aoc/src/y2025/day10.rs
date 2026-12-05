@@ -20,7 +20,7 @@ fn parse_line(line: &str) -> Machine {
     let lights: Vec<bool> = parts
         .next()
         .unwrap()
-        .trim_matches(&['[', ']'])
+        .trim_matches(['[', ']'])
         .chars()
         .map(|c| match c {
             '#' => true,
@@ -34,7 +34,7 @@ fn parse_line(line: &str) -> Machine {
         .take(part_count - 2)
         .map(|button| {
             button
-                .trim_matches(&['(', ')'])
+                .trim_matches(['(', ')'])
                 .split(",")
                 .map(|v| v.parse::<u32>().unwrap())
                 .collect()
@@ -44,7 +44,7 @@ fn parse_line(line: &str) -> Machine {
     let joltage_requirement: Vec<u32> = parts
         .last()
         .unwrap()
-        .trim_matches(&['{', '}'])
+        .trim_matches(['{', '}'])
         .split(",")
         .map(|v| v.parse::<u32>().unwrap())
         .collect();
@@ -77,16 +77,16 @@ fn button_to_mask(button: &[u32]) -> u32 {
 }
 
 fn binary_selector(i: u32, count: usize) -> impl Iterator<Item = usize> {
-    (0..count).filter_map(move |b| (i & (1 << b) != 0).then_some(b as usize))
+    (0..count).filter_map(move |b| (i & (1 << b) != 0).then_some(b))
 }
 
-fn binary_select<'a, T>(i: u32, source: &'a [T]) -> Vec<&'a T> {
+fn binary_select<T>(i: u32, source: &[T]) -> Vec<&T> {
     binary_selector(i, source.len())
         .map(|j| &source[j])
         .collect()
 }
 
-fn button_combinations<'a>(buttons: &'a [Vec<u32>]) -> impl Iterator<Item = Vec<&'a Vec<u32>>> {
+fn button_combinations(buttons: &[Vec<u32>]) -> impl Iterator<Item = Vec<&Vec<u32>>> {
     (0..((2u32).pow(buttons.len() as u32))).map(|i| binary_select(i, buttons))
 }
 
@@ -97,7 +97,7 @@ fn find_least_buttons_for_machine(machine: &Machine) -> usize {
             let button_count = button_combination.len();
             let result = button_combination
                 .iter()
-                .map(|button| button_to_mask(&button))
+                .map(|button| button_to_mask(button))
                 .fold(0, |acc, mask| acc ^ mask);
 
             (result == target_mask).then_some(button_count)
@@ -108,10 +108,7 @@ fn find_least_buttons_for_machine(machine: &Machine) -> usize {
 
 fn part1(buf: &mut dyn Read) {
     let machines = parse(buf);
-    let result: usize = machines
-        .iter()
-        .map(|machine| find_least_buttons_for_machine(machine))
-        .sum();
+    let result: usize = machines.iter().map(find_least_buttons_for_machine).sum();
     println!("Part 1: {}", result);
 }
 
@@ -159,7 +156,7 @@ fn part2(buf: &mut dyn Read) {
     let machines = parse(buf);
     let result: u32 = machines
         .iter()
-        .map(|machine| find_least_buttons_for_machine_joltage(machine))
+        .map(find_least_buttons_for_machine_joltage)
         .sum();
     println!("Part 2: {}", result);
 }

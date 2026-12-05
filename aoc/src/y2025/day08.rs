@@ -64,7 +64,7 @@ fn part1(buf: &mut dyn Read) {
     dbg!(distances_by_length.len());
 
     // Connect shortest until we get to 1000
-    for ((box_a, box_b), distance) in distances_by_length.iter().take(1000) {
+    for ((box_a, box_b), _distance) in distances_by_length.iter().take(1000) {
         // If they're in the same group, do nothing
         let group_a = *group_link.get(box_a).unwrap();
         let group_b = *group_link.get(box_b).unwrap();
@@ -73,7 +73,7 @@ fn part1(buf: &mut dyn Read) {
         }
 
         // Link them
-        let linked_group = std::mem::replace(&mut parent_groups[group_b], vec![]);
+        let linked_group = std::mem::take(&mut parent_groups[group_b]);
         let target_group = &mut parent_groups[group_a];
         for linked_box in &linked_group {
             group_link.insert(linked_box, group_a);
@@ -119,7 +119,7 @@ fn part2(buf: &mut dyn Read) {
 
     let mut last_con = None;
     // Connect shortest until we get to 1000
-    for ((box_a, box_b), distance) in distances_by_length.iter() {
+    for ((box_a, box_b), _distance) in distances_by_length.iter() {
         // If they're in the same group, do nothing
         let group_a = *group_link.get(box_a).unwrap();
         let group_b = *group_link.get(box_b).unwrap();
@@ -129,7 +129,7 @@ fn part2(buf: &mut dyn Read) {
 
         last_con = Some((box_a, box_b));
         // Link them
-        let linked_group = std::mem::replace(&mut parent_groups[group_b], vec![]);
+        let linked_group = std::mem::take(&mut parent_groups[group_b]);
         let target_group = &mut parent_groups[group_a];
         for linked_box in &linked_group {
             group_link.insert(linked_box, group_a);

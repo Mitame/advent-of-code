@@ -1,5 +1,4 @@
 use std::{
-    collections::{BTreeMap, BTreeSet, HashSet},
     io::{BufRead, BufReader, Read},
     vec,
 };
@@ -31,7 +30,7 @@ impl Instruction {
             return Some(*self);
         }
         // Otherwise, no possible instruction is valid.
-        return None;
+        None
     }
 
     fn from_color(code_colour: char) -> Option<Instruction> {
@@ -98,7 +97,7 @@ fn find_shortest_instruction(code: &str) -> Vec<Instruction> {
 
     potential_instructions
         .into_iter()
-        .filter(|v| v.len() > 0)
+        .filter(|v| !v.is_empty())
         .min_by_key(|v| v.len())
         .unwrap()
 }

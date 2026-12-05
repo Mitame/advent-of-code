@@ -43,10 +43,10 @@ fn part1(buf: &mut dyn Read) {
 }
 
 fn is_within_rect(point: &Location, rect_a: &Location, rect_b: &Location) -> bool {
-    return (rect_a.x < rect_b.x && rect_a.x < point.x && point.x < rect_b.x
+    (rect_a.x < rect_b.x && rect_a.x < point.x && point.x < rect_b.x
         || rect_a.x > rect_b.x && rect_a.x > point.x && point.x > rect_b.x)
         && (rect_a.y < rect_b.y && rect_a.y < point.y && point.y < rect_b.y
-            || rect_a.y > rect_b.y && rect_a.y > point.y && point.y > rect_b.y);
+            || rect_a.y > rect_b.y && rect_a.y > point.y && point.y > rect_b.y)
 }
 
 fn part2(buf: &mut dyn Read) {

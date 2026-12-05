@@ -33,22 +33,21 @@ fn is_safe(levels: Levels) -> bool {
 
         let previous_level = previous_level_opt.unwrap();
 
-        let bad;
-        if previous_level < level && is_increasing {
+        let bad = if previous_level < level && is_increasing {
             is_increasing = true;
             is_decreasing = false;
 
             let diff = level - previous_level;
-            bad = diff == 0 || diff > 3;
+            diff == 0 || diff > 3
         } else if previous_level > level && is_decreasing {
             is_decreasing = true;
             is_increasing = false;
 
             let diff = previous_level - level;
-            bad = diff == 0 || diff > 3;
+            diff == 0 || diff > 3
         } else {
-            bad = true;
-        }
+            true
+        };
 
         if bad {
             return false;

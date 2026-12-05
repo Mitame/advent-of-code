@@ -67,7 +67,7 @@ fn step_beams<'a>(state: &State, splitters: &HashSet<Location>) -> State {
     };
 
     for (beam, strength) in &state.beams {
-        let (hit_splitter, new_beams) = step_beam(&beam, splitters);
+        let (hit_splitter, new_beams) = step_beam(beam, splitters);
         if let Some(hit_splitter) = hit_splitter {
             new_state.hit_splitters.insert(hit_splitter);
             for beam in new_beams {
