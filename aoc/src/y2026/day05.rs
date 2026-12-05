@@ -28,6 +28,8 @@ impl MicrowaveKey {
                 let value_str = format!("{}", value);
                 value_str.replace(op1, op2).parse().unwrap()
             }
+            // It's possible to do this using only mathematical operators, but it's slower.
+            // (sum(i in 0..ilog10(v), do v / 8.pow(i) % 8 * 10.pow(i)))
             MicrowaveKey::Octal => format!("{:o}", value).parse().unwrap(),
             MicrowaveKey::Backspace => value / 10,
         };
