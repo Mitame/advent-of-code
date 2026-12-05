@@ -91,18 +91,14 @@ fn part2(buf: &mut dyn Read) {
     let keys = parse(buf);
 
     let mut values: HashSet<u32> = [0].into();
-    // The implementation is fast enough, so just assume we'll find all numbers after 100 iterations and then brute force it
-    // (This could be made more efficient by only processing new values each time instead of all of them, but it runs in 100ms on debug so it's fiiiiine)
-    for step in 0..100 {
-        dbg!(step, values.len());
-        let new_values: HashSet<u32> = values
+    let mut next_values: HashSet<u32> = values.clone();
+    while !next_values.is_empty() {
+        let new_values: HashSet<u32> = next_values
             .iter()
             .flat_map(|v| keys.iter().map(|key| key.apply(*v)))
             .collect();
-        if new_values == values {
-            break;
-        }
-        values = new_values;
+        next_values = new_values.difference(&values).copied().collect();
+        values = values.union(&new_values).copied().collect();
     }
 
     let result: u32 = values.iter().sum();
