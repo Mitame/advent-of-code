@@ -1,6 +1,6 @@
 use std::{
     fmt::{Debug, Display},
-    ops::{Add, Mul, Sub},
+    ops::{Add, Mul, Neg, Sub},
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Hash, Eq)]
@@ -158,6 +158,17 @@ impl Add<&Offset> for &Offset {
         Offset {
             x: self.x + rhs.x,
             y: self.y + rhs.y,
+        }
+    }
+}
+
+impl Neg for &Offset {
+    type Output = Offset;
+
+    fn neg(self) -> Self::Output {
+        Offset {
+            x: -self.x,
+            y: -self.y,
         }
     }
 }
