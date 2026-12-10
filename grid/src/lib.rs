@@ -1,4 +1,5 @@
 use std::{
+    collections::{HashMap, VecDeque},
     fmt::{Debug, Display},
     ops::{Add, Mul, Neg, Sub},
 };
@@ -274,5 +275,105 @@ impl<T> Grid<T> {
 
     pub fn height(&self) -> usize {
         self.cells.len().div_ceil(self.width())
+    }
+
+    pub fn explore_route(
+        &self,
+        start_location: &Location,
+        can_explore_filter: impl Fn(&Location, Direction, &T) -> bool,
+    ) -> impl Iterator<Item = (Vec<(Location, Direction)>, &T, Location)> {
+        GridExplorer::new(self, start_location.clone(), can_explore_filter)
+    }
+}
+
+trait ExploreFilter<T> {
+    fn can_explore(&self, location: &Location, enter_direction: Direction, content: &T) -> bool;
+}
+
+impl<T, F: Fn(&Location, Direction, &T) -> bool> ExploreFilter<T> for F {
+    fn can_explore(&self, location: &Location, enter_direction: Direction, content: &T) -> bool {
+        (self)(location, enter_direction, content)
+    }
+}
+
+struct GridExplorer<'grid, T, F: ExploreFilter<T>> {
+    grid: &'grid Grid<T>,
+    routes: HashMap<Location, Vec<(Location, Direction)>>,
+    queue: VecDeque<Location>,
+    pending: VecDeque<Location>,
+    can_explore_filter: F,
+}
+
+impl<'grid, T, F: ExploreFilter<T>> GridExplorer<'grid, T, F> {
+    pub fn new(grid: &'grid Grid<T>, start_location: Location, can_explore_filter: F) -> Self {
+        let routes: HashMap<Location, Vec<(Location, Direction)>> =
+            [(start_location.clone(), vec![])].into();
+        let queue: VecDeque<_> = [start_location.clone()].into();
+
+        Self {
+            grid,
+            routes,
+            queue,
+            can_explore_filter,
+            pending: [].into(),
+        }
+    }
+}
+
+impl<'grid, T, F: ExploreFilter<T>> Iterator for GridExplorer<'grid, T, F> {
+    // TODO: replace the vec here with a slice (lifetimes are being an issue)
+    type Item = (Vec<(Location, Direction)>, &'grid T, Location);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if let Some(location) = self.pending.pop_front() {
+            // Get route and content
+            let route = self.routes.get(&location).unwrap();
+            let content = self.grid.get(&location).unwrap();
+            return Some((route.clone(), content, location));
+        }
+
+        while let Some(location) = self.queue.pop_front() {
+            let options: Vec<_> = [
+                Direction::Right,
+                Direction::Down,
+                Direction::Left,
+                Direction::Up,
+            ]
+            .into_iter()
+            .filter_map(|direction| {
+                let next_location = location.to(direction)?;
+                if self.routes.contains_key(&next_location) {
+                    return None;
+                }
+
+                let content = self.grid.get(&next_location)?;
+
+                // Can we use this component
+                let can_explore = self
+                    .can_explore_filter
+                    .can_explore(&location, direction, content);
+                if can_explore {
+                    let mut route = self.routes.get(&location).unwrap().clone();
+                    route.push((location.clone(), direction));
+                    Some((route, next_location))
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+            // Store all options
+            for (route, location) in options {
+                self.routes.insert(location.clone(), route);
+                self.queue.push_back(location.clone());
+                self.pending.push_back(location);
+            }
+            // If we just added something to the pending list, call the function again to get that item instead.
+            if !self.pending.is_empty() {
+                return self.next();
+            }
+        }
+
+        None
     }
 }
