@@ -29,6 +29,15 @@ impl Direction {
             Direction::Up => Direction::Right,
         }
     }
+
+    pub fn opposite(&self) -> Direction {
+        match self {
+            Direction::Up => Direction::Down,
+            Direction::Down => Direction::Up,
+            Direction::Left => Direction::Right,
+            Direction::Right => Direction::Left,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Hash, Eq)]
@@ -240,6 +249,10 @@ impl<T> Grid<T> {
             x: i % self.row_length,
             y: i / self.row_length,
         })
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (Location, &'_ T)> + '_ {
+        self.iter_locations().zip(self.cells().iter())
     }
 
     pub fn is_within_bounds(&self, location: &Location) -> bool {
