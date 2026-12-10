@@ -5,10 +5,9 @@ use std::{
 };
 
 use grid::{Direction, Grid, Location};
+use pathfinding::directed::astar::astar;
 
-use crate::{Aoc, y2026::day10::a_star::AStar};
-
-mod a_star;
+use crate::Aoc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum Tile {
@@ -111,9 +110,8 @@ fn part2(buf: &mut dyn Read) {
             .collect::<Option<_>>()
             .expect("No shelter found");
 
-        let robot_locations_ref = shelter_locations.clone();
         let shelter_locations_ref = shelter_locations.clone();
-        let score_state = |locations: &Vec<Location>| -> usize {
+        let heuristic = |locations: &Vec<Location>| -> usize {
             shelter_locations_ref
                 .iter()
                 .zip(locations)
@@ -123,7 +121,7 @@ fn part2(buf: &mut dyn Read) {
         };
 
         let grid_ref = &grid;
-        let find_neighbours = move |robot_locations: &Vec<Location>| {
+        let successors = move |robot_locations: &Vec<Location>| {
             let states: Vec<_> = [
                 Direction::Right,
                 Direction::Down,
@@ -151,24 +149,18 @@ fn part2(buf: &mut dyn Read) {
                     })
                     .collect();
 
-                let new_state_score = score_state(&new_state);
-                (new_state, 1, new_state_score)
+                (new_state, 1)
             })
             .collect();
 
             states.into_iter()
         };
 
-        let initial_state_score = score_state(&robot_locations);
-        let mut a_star = AStar::new(
-            robot_locations,
-            initial_state_score,
-            shelter_locations,
-            find_neighbours,
-        );
-
-        let route = a_star.find_route().expect("No route found");
-        let grid_score = route.len() - 1; // Subtract one for the initial state.
+        let (_route, cost) = astar(&robot_locations, successors, heuristic, |state| {
+            state == &shelter_locations
+        })
+        .expect("No route found");
+        let grid_score = cost;
         dbg!(grid_score);
         // dbg!(route);
         total_score *= grid_score;
